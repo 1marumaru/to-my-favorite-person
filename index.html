@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To my favorite person 💗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Alex+Brush&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --maroon-deep:#A82C62;
+    --maroon:#E0689C;
+    --maroon-bright:#C2306B;
+    --rose-gold:#FFD1DF;
+    --blush:#FFC2D6;
+    --ivory:#FFF2F6;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    min-height:100%;
+    background:
+      radial-gradient(ellipse at 50% 0%, var(--maroon) 0%, var(--maroon-deep) 55%, #9C2759 100%);
+    color:var(--ivory);
+    font-family:'Cormorant Garamond', serif;
+    overflow-x:hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  /* ---------- floating background ---------- */
+  .floating-bg{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:0;
+  }
+  .petal{
+    position:absolute;
+    bottom:-10vh;
+    font-size:1.4rem;
+    color:var(--blush);
+    opacity:0.55;
+    filter:drop-shadow(0 0 6px rgba(0,0,0,0.15));
+    animation-name:drift;
+    animation-timing-function:linear;
+    animation-iteration-count:infinite;
+    will-change:transform, opacity;
+  }
+  @keyframes drift{
+    0%{ transform:translate(0,0) rotate(0deg); opacity:0; }
+    8%{ opacity:0.6; }
+    50%{ transform:translate(var(--sway,30px), -60vh) rotate(180deg); }
+    92%{ opacity:0.5; }
+    100%{ transform:translate(calc(var(--sway,30px) * -1), -112vh) rotate(360deg); opacity:0; }
+  }
+
+  main{
+    position:relative;
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    min-height:100vh;
+    padding:max(10vh, 84px) 6vw 10vh;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    text-align:center;
+    margin-top:4vh;
+  }
+  .hero h1{
+    font-family:'Alex Brush', cursive;
+    font-weight:400;
+    font-size:clamp(3.2rem, 10vw, 6rem);
+    margin:0;
+    color:var(--ivory);
+    line-height:1;
+    text-shadow:0 0 24px rgba(255,209,223,0.25);
+  }
+  .hero p{
+    margin:1.1rem 0 0;
+    font-style:italic;
+    font-weight:400;
+    letter-spacing:0.06em;
+    font-size:clamp(1rem, 2.4vw, 1.3rem);
+    color:var(--rose-gold);
+  }
+  .hero .count{
+    background:transparent;
+    font-family:inherit;
+    cursor:pointer;
+    display:inline-block;
+    margin-top:1.6rem;
+    padding:0.35rem 1.4rem;
+    border:1px solid rgba(255,209,223,0.5);
+    border-radius:999px;
+    font-size:0.95rem;
+    letter-spacing:0.08em;
+    color:var(--blush);
+  }
+
+  /* ---------- envelope ---------- */
+  .envelope-wrap{
+    margin-top:9vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:1.4rem;
+  }
+
+  .envelope{
+    position:relative;
+    width:min(300px, 78vw);
+    height:190px;
+    cursor:pointer;
+    overflow:hidden;
+    border-radius:6px;
+    background:var(--maroon);
+    border:1px solid rgba(255,209,223,0.55);
+    box-shadow:0 18px 40px rgba(0,0,0,0.45);
+  }
+  .env-flap{
+    position:absolute;
+    top:0; left:0;
+    width:100%;
+    height:95px;
+    background:var(--maroon-bright);
+    clip-path:polygon(0 0, 100% 0, 50% 100%);
+    transform-origin:top center;
+    transition:transform 0.9s cubic-bezier(.6,-0.28,.3,1.3);
+    z-index:3;
+  }
+  .seal{
+    position:absolute;
+    top:52px;
+    left:50%;
+    transform:translateX(-50%);
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--rose-gold), #F27FA9 75%);
+    box-shadow:0 3px 8px rgba(0,0,0,0.4);
+    z-index:4;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Alex Brush', cursive;
+    font-size:1.3rem;
+    color:var(--maroon-deep);
+    transition:opacity 0.4s ease, transform 0.4s ease;
+  }
+  .tap-label{
+    position:absolute;
+    left:0; right:0;
+    bottom:22px;
+    z-index:4;
+    text-align:center;
+    font-size:0.85rem;
+    letter-spacing:0.18em;
+    color:var(--ivory);
+    animation:hintPulse 2.2s ease-in-out infinite;
+    transition:opacity 0.3s ease;
+  }
+
+  .envelope.open .env-flap{ transform:rotateX(180deg); }
+  .envelope.open .seal{ opacity:0; transform:translateX(-50%) scale(0.6); }
+  .envelope.open .tap-label{ opacity:0; }
+
+  .envelope:not(.open){
+    animation:envPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes envPulse{
+    0%, 100%{ transform:scale(1); filter:drop-shadow(0 0 0 rgba(255,209,223,0)); }
+    50%{ transform:scale(1.035); filter:drop-shadow(0 0 18px rgba(255,209,223,0.45)); }
+  }
+  @keyframes hintPulse{
+    0%, 100%{ opacity:0.55; }
+    50%{ opacity:1; }
+  }
+
+  /* ---------- letter overlay ---------- */
+  .overlay{
+    position:fixed;
+    inset:0;
+    z-index:25;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:5vh 5vw;
+    background:rgba(80,12,44,0.72);
+    backdrop-filter:blur(3px);
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition:opacity 0.6s ease, visibility 0.6s;
+  }
+  .overlay.show{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+  }
+  .letter-card{
+    position:relative;
+    max-width:560px;
+    width:100%;
+    max-height:85vh;
+    max-height:85dvh;
+    overscroll-behavior:contain;
+    overflow-y:auto;
+    background:var(--ivory);
+    color:var(--maroon-deep);
+    border-radius:4px;
+    padding:3rem clamp(1.6rem, 5vw, 3.2rem);
+    box-shadow:0 30px 70px rgba(0,0,0,0.5);
+    transform:scale(0.85) translateY(24px);
+    transition:transform 0.6s cubic-bezier(.2,.8,.2,1);
+  }
+  .overlay.show .letter-card{
+    transform:scale(1) translateY(0);
+  }
+  .letter-card .salutation{
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(1.15rem,2.6vw,1.4rem);
+    margin:0 0 1.2rem;
+    color:var(--maroon-bright);
+  }
+  .letter-card p{
+    font-size:clamp(1.02rem,2vw,1.15rem);
+    line-height:1.85;
+    margin:0 0 1.1rem;
+    max-width:60ch;
+  }
+  .letter-card .signature{
+    font-family:'Alex Brush', cursive;
+    font-size:2rem;
+    margin-top:1.6rem;
+    color:var(--maroon-bright);
+  }
+  .close-btn{
+    position:absolute;
+    top:14px;
+    right:16px;
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    border:1px solid rgba(150,34,86,0.3);
+    background:transparent;
+    color:var(--maroon-bright);
+    font-size:1.3rem;
+    line-height:1;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background 0.2s ease;
+  }
+  .close-btn:hover{ background:rgba(150,34,86,0.08); }
+
+  /* ---------- music toggle ---------- */
+  .music-dock{
+    position:fixed;
+    top:18px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:20;
+    display:flex;
+    align-items:center;
+    gap:0.6rem;
+    padding:0.4rem 1rem 0.4rem 0.4rem;
+    border-radius:999px;
+    border:1px solid rgba(255,209,223,0.5);
+    background:rgba(150,34,86,0.65);
+    backdrop-filter:blur(4px);
+  }
+  .music-btn{
+    flex:0 0 auto;
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    border:1px solid rgba(255,209,223,0.5);
+    background:rgba(150,34,86,0.6);
+    color:var(--blush);
+    font-size:1.1rem;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:transform 0.2s ease, background 0.2s ease;
+  }
+  .music-btn:hover{ transform:scale(1.06); background:rgba(150,34,86,0.9); }
+  .music-btn.playing .disc{ animation:spin 3s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .music-label{
+    font-style:italic;
+    font-size:0.95rem;
+    letter-spacing:0.03em;
+    color:var(--blush);
+    white-space:nowrap;
+  }
+
+  footer{
+    position:relative;
+    z-index:1;
+    margin-top:auto;
+    padding-top:6vh;
+    font-size:0.8rem;
+    letter-spacing:0.1em;
+    color:rgba(255,214,228,0.75);
+    text-align:center;
+  }
+
+  button:focus-visible, .envelope:focus-visible{
+    outline:2px solid var(--rose-gold);
+    outline-offset:3px;
+  }
+
+  /* ---------- password gate ---------- */
+  .gate{
+    position:fixed; inset:0; z-index:40;
+    display:flex; overflow-y:auto; padding:6vh 6vw;
+    background:radial-gradient(ellipse at 50% 0%, var(--maroon) 0%, var(--maroon-deep) 60%, #9C2759 100%);
+    transition:opacity 0.8s ease, visibility 0.8s;
+  }
+  .gate.unlocked{ opacity:0; visibility:hidden; }
+  .gate-box{ margin:auto; width:min(320px,100%); text-align:center; }
+  .gate-heart{ font-size:2.4rem; color:var(--blush); }
+  .gate h2{ font-family:'Alex Brush', cursive; font-weight:400; font-size:3.2rem; line-height:1.1; margin:0.4rem 0; }
+  .gate p{ font-style:italic; color:var(--rose-gold); margin:0 0 1.6rem; font-size:1.1rem; }
+  .pin-dots{ display:flex; justify-content:center; gap:14px; }
+  .pin-dots i{ width:14px; height:14px; border-radius:50%; border:1px solid var(--blush); }
+  .pin-dots i.filled{ background:var(--ivory); border-color:var(--ivory); }
+  .gate .gate-error{ min-height:1.4em; margin:0.7rem 0; color:var(--ivory); }
+  .keypad{ display:grid; grid-template-columns:repeat(3,68px); gap:14px 22px; justify-content:center; }
+  .keypad button{
+    width:68px; height:68px; border-radius:50%; cursor:pointer;
+    border:1px solid rgba(255,209,223,0.6); background:rgba(150,34,86,0.55); color:var(--ivory);
+    font-family:'Cormorant Garamond', serif; font-size:1.7rem; font-variant-numeric:lining-nums;
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none;
+  }
+  .keypad button:active{ background:var(--ivory); color:var(--maroon-deep); }
+  .keypad .del{ border-color:transparent; background:transparent; font-size:1.4rem; }
+  .gate-box.shake{ animation:shake 0.4s; }
+  @keyframes shake{ 25%{transform:translateX(-10px);} 75%{transform:translateX(10px);} }
+
+  /* ---------- letter photo ---------- */
+  .letter-photo{
+    position:relative; width:min(260px,82%); margin:0.6rem auto 2rem;
+    padding:10px 10px 38px; background:#fff; transform:rotate(-2deg);
+    box-shadow:0 10px 24px rgba(150,34,86,0.28);
+  }
+  .letter-photo::before{
+    content:""; position:absolute; top:-12px; left:50%; width:90px; height:24px;
+    transform:translateX(-50%) rotate(3deg); background:rgba(255,160,192,0.65);
+  }
+  .photo-frame{
+    position:relative; aspect-ratio:4/5; overflow:hidden; background:#FFE1EB;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-style:italic; color:var(--maroon-bright); padding:1rem;
+  }
+  .photo-frame img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .letter-photo .heart{ position:absolute; left:0; right:0; bottom:7px; text-align:center; color:var(--maroon-bright); }
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-box" id="gateBox">
+    <div class="gate-heart" aria-hidden="true">♥</div>
+    <h2>For you, My Love.</h2>
+    <p>Enter our password to open</p>
+    <div class="pin-dots" id="pinDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="gate-error" id="gateError" role="status"></p>
+    <div class="keypad" id="keypad">
+      <button type="button">1</button><button type="button">2</button><button type="button">3</button>
+      <button type="button">4</button><button type="button">5</button><button type="button">6</button>
+      <button type="button">7</button><button type="button">8</button><button type="button">9</button>
+      <span></span><button type="button">0</button><button type="button" id="delKey" class="del" aria-label="Delete last number">⌫</button>
+    </div>
+  </div>
+</div>
+
+<div class="floating-bg" id="floatingBg"></div>
+
+<audio id="bgMusic" loop preload="auto">
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+<div class="music-dock" id="musicDock" inert>
+  <button class="music-btn" id="musicToggle" aria-label="Play background music" title="Add your song as music.mp3 next to this file">
+    <span class="disc" id="disc">♪</span>
+  </button>
+  <span class="music-label" id="musicLabel">tap to play our song</span>
+</div>
+
+<main id="content" inert>
+  <section class="hero">
+    <h1>Before this year ends, my love</h1>
+    <p>There are things my heart still wants you to know.</p>
+    <button type="button" class="count" id="readBtn">Read what my heart says</button>
+  </section>
+
+  <section class="envelope-wrap">
+    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Tap to open the letter">
+      <div class="env-flap"></div>
+      <div class="seal">♥</div>
+      <div class="tap-label" id="hint">tap to open / read</div>
+    </div>
+  </section>
+
+  <footer>Made with love, for you and only you. Always.</footer>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="letter-card">
+    <button class="close-btn" id="closeBtn" aria-label="Close letter">×</button>
+    <figure class="letter-photo">
+      <div class="photo-frame">
+        <span>Add your picture as<br>photo.jpg</span>
+        <img src="photo.jpg" alt="Our photo" onerror="this.remove()">
+      </div>
+      <span class="heart" aria-hidden="true">♥</span>
+    </figure>
+    <p class="salutation">To the girl I have loved since Day 3, to my favorite person, and to the person I love the most.</p>
+    <p>Before 2026 comes to an end, I just want to tell you something.</p>
+    <p>I still remember the day my heart started beating so fast while I was talking to you. I couldn’t understand why it was beating that way. I even felt a little shy whenever I talked to you. And because of that, I slowly realized that I was starting to fall for you.</p>
+    <p>I started looking for you every day. My days and nights never felt complete whenever I didn’t get to hear your voice. Do you still remember those times when I would find ways to talk to you and get even a little of your time? Maybe you didn’t notice it, but I was already interested in you. I already liked you back then, and that’s why I never stopped trying.</p>
+    <p>Until one day, I realized that I was already too deep. I was drowning in my love for you, and I no longer wanted to fight what I was feeling. So I took the risk, even knowing that I might end up losing.</p>
+    <p>But as time went by, I slowly became afraid of losing you.</p>
+    <p>I kept telling myself that I could handle this, that I would learn to be more understanding because it was you. Because I love you so much. I was willing to do everything I could just to keep loving you.</p>
+    <p>But the longer it went on, the deeper my feelings became, until I could no longer control my emotions.</p>
+    <p>I started realizing that I was slowly becoming someone who wanted to beg for your time, someone who wanted to beg just to see you. You have no idea how many days I cried because I wanted to see you but couldn’t. You don’t know how many times I put my own feelings aside just so you wouldn’t have to feel the same pain I was feeling. Because deep down, I was afraid that if you knew how much I was hurting, you would choose to let go.</p>
+    <p>That has always been my biggest fear.</p>
+    <p>But now, I realize that I am slowly becoming toxic and selfish because I can no longer control my jealousy. Even though I know I have no right to feel that way, I still get jealous.</p>
+    <p>I know you give me reassurance, but sometimes I still want all your attention to be mine. I want to be the only one you call by those special endearments. So I’m sorry if I can’t always stop myself from getting jealous, even when I know I have no right to ask for those things.</p>
+    <p>As I promised, I will still love you, even from afar.</p>
+    <p>I really hate this feeling of constantly checking my phone to see if you have messaged me. Sometimes, I wish you would be the one to look for me first. I wish I could feel that I am important to you, even just a little. But I know I shouldn’t expect that from you.</p>
+    <p>So, as I promised, even if we don’t get to talk every day, please know that I will still love you just as much.</p>
+    <p>I am still here, willing to wait until the time comes when things are finally possible for us. Whenever you’re ready, whenever you have the time, you can count on me to still be someone who will always love you.</p>
+    <p>Just call my name, and I’ll come running to you.</p>
+    <p>So, my love, please always take care of yourself.</p>
+    <p>I may not be able to tell you every day that I love you because of your situation, but I hope you never forget how deeply, sincerely, and endlessly I love you.</p>
+    <p>Thank you so much for coming into my life. Thank you for everything. Thank you for all the love you’ve given me and for letting me experience a love like this.</p>
+    <p>I love you, since Day 3.</p>
+    <p class="signature">JpcsAnne, Annie, HpYuna. ❤️</p>
+  </div>
+</div>
+
+<script>
+  (function(){
+    const bg = document.getElementById('floatingBg');
+    const symbols = ['♥','❀','✿'];
+    const count = window.innerWidth < 600 ? 14 : 22;
+    for(let i=0;i<count;i++){
+      const s = document.createElement('span');
+      s.className = 'petal';
+      s.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+      const left = Math.random()*100;
+      const duration = 14 + Math.random()*12;
+      const delay = Math.random()*-26;
+      const size = 0.9 + Math.random()*1.1;
+      const sway = 20 + Math.random()*60;
+      s.style.left = left + 'vw';
+      s.style.fontSize = size + 'rem';
+      s.style.animationDuration = duration + 's';
+      s.style.animationDelay = delay + 's';
+      s.style.setProperty('--sway', sway + 'px');
+      bg.appendChild(s);
+    }
+  })();
+
+  const envelope = document.getElementById('envelope');
+  const overlay = document.getElementById('overlay');
+  const closeBtn = document.getElementById('closeBtn');
+  const hint = document.getElementById('hint');
+
+  function openLetter(){
+    envelope.classList.add('open');
+    hint.style.animation = 'none';
+    hint.style.opacity = '0';
+    setTimeout(() => {
+      document.querySelector('.letter-card').scrollTop = 0;
+      overlay.classList.add('show');
+    }, 650);
+  }
+  function closeLetter(){
+    overlay.classList.remove('show');
+    setTimeout(() => {
+      envelope.classList.remove('open');
+      hint.style.animation = '';
+      hint.style.opacity = '';
+    }, 400);
+  }
+
+  envelope.addEventListener('click', openLetter);
+  document.getElementById('readBtn').addEventListener('click', openLetter);
+  envelope.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openLetter(); }
+  });
+  closeBtn.addEventListener('click', closeLetter);
+  overlay.addEventListener('click', (e) => { if(e.target === overlay) closeLetter(); });
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && overlay.classList.contains('show')) closeLetter();
+  });
+
+  const music = document.getElementById('bgMusic');
+  const musicBtn = document.getElementById('musicToggle');
+  const disc = document.getElementById('disc');
+  const musicLabel = document.getElementById('musicLabel');
+
+  function showState(on){
+    musicBtn.classList.toggle('playing', on);
+    disc.textContent = on ? '♫' : '♪';
+    musicBtn.setAttribute('aria-label', on ? 'Pause background music' : 'Play background music');
+    musicLabel.textContent = on ? 'our song is playing' : 'tap to play our song';
+  }
+  function playMusic(){
+    music.play().catch(() => {
+      musicLabel.textContent = 'add music.mp3 to play our song';
+    });
+  }
+  music.addEventListener('playing', () => showState(true));
+  music.addEventListener('pause', () => showState(false));
+  music.querySelector('source').addEventListener('error', () => {
+    musicLabel.textContent = 'add music.mp3 to play our song';
+  });
+  musicBtn.addEventListener('click', () => {
+    if(music.paused) playMusic(); else music.pause();
+  });
+
+  const PASSWORD = '042006';
+  const gate = document.getElementById('gate');
+  const gateBox = document.getElementById('gateBox');
+  const gateError = document.getElementById('gateError');
+  const dots = document.querySelectorAll('#pinDots i');
+  let pin = '';
+
+  function drawDots(){
+    dots.forEach((d, i) => d.classList.toggle('filled', i < pin.length));
+  }
+  function unlock(){
+    playMusic(); // must run directly from her tap so the browser allows sound
+    gate.classList.add('unlocked');
+    gate.inert = true;
+    document.getElementById('content').inert = false;
+    document.getElementById('musicDock').inert = false;
+  }
+  function press(digit){
+    if(gate.inert || pin.length >= 6) return;
+    pin += digit;
+    gateError.textContent = '';
+    drawDots();
+    if(pin.length < 6) return;
+    if(pin === PASSWORD){ unlock(); return; }
+    gateError.textContent = 'Mali po, try again my love';
+    gateBox.classList.remove('shake');
+    void gateBox.offsetWidth;
+    gateBox.classList.add('shake');
+    setTimeout(() => { pin = ''; drawDots(); }, 400);
+  }
+  function erase(){ pin = pin.slice(0, -1); drawDots(); }
+
+  document.getElementById('keypad').addEventListener('click', (e) => {
+    const key = e.target.closest('button');
+    if(!key) return;
+    if(key.id === 'delKey') erase(); else press(key.textContent);
+  });
+  document.addEventListener('keydown', (e) => {
+    if(gate.inert) return;
+    if(/^[0-9]$/.test(e.key)) press(e.key);
+    else if(e.key === 'Backspace') erase();
+  });
+</script>
+
+</body>
+</html>
